@@ -37,8 +37,6 @@
         *   {domain}
     *   Protocol
         *   https
-    *   Port
-        *   443
     *   Exp.
         *   `https://domain.name`
     *   API Manual
