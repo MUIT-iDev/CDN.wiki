@@ -60,7 +60,7 @@
 | **Pull CDN** | `GET` | `/media` | Query: `data={base64_url}` | ดึงไฟล์จาก URL ภายนอกมาแคชและ Redirect ไป Short URL |
 | **Pull CDN** | `POST` | `/media` | Query `data=...` หรือ JSON `{ data, visibility }` | สร้าง Short ID จาก URL ภายนอก |
 | **Pull CDN** | `DELETE` | `/media` | Header: `Authorization: <ADMIN_API_KEY>`<br>Query: `data={base64_url}` | ลบแคชของ URL ภายนอก |
-| **Delivery** | `GET` | `/media/{id}` | Query: `expires`, `sig` *(Private)*, `_repair=1` | ดึงไฟล์ด้วย Short ID (รองรับ alias `/image/{id}`) |
+| **Delivery** | `GET` | `/media/{id}` | Query: `expires`, `sig` *(Private)* | ดึงไฟล์ด้วย Short ID |
 | **Push CDN** | `POST` | `/media` | Raw Binary + `Content-Type`<br>Query: `visibility=public\|private` | อัปโหลดไฟล์ขนาดเล็ก (< 100 MB) |
 | **Push CDN** | `POST` | `/media/upload-ticket` | JSON `{ "visibility": "private" \| "public" }` | ขอ `presignedUrl` สำหรับอัปโหลดไฟล์ใหญ่ (> 100 MB) |
 | **Management** | `DELETE` | `/media/{id}` | Query: `sig={hmac_sha256}` | ลบไฟล์ด้วยตัวเอง (Self-Service) |
@@ -98,7 +98,6 @@
     ```http
     GET https://domain.name/media/{id}
     ```
-    *(รองรับ alias `/image/{id}` และ `?_repair=1` กรณีต้องการซ่อมแซมแคช)*
 *   **ไฟล์ Private:**
     ```http
     GET https://domain.name/media/{id}?expires={unix_epoch_seconds}&sig={hmac_sha256}
