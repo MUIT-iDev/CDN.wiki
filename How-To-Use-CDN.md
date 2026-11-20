@@ -53,12 +53,17 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **Docs & Info** | `GET` | `/` | - | สถานะและข้อมูลเบื้องต้นของระบบ |
 | **Docs & Info** | `GET` | `/version` | - | เวอร์ชันปัจจุบันของระบบ |
+| **Docs & Info** | `GET` | `/info` | `_refresh=1`, `_deep_sync=1` | ข้อมูลระบบและสถิติการใช้งาน |
 | **Docs & Info** | `GET` | `/manual` | - | คู่มือ API แบบ Interactive |
 | **Docs & Info** | `GET` | `/manual/upload` | - | หน้าเว็บสำหรับทดลองอัปโหลดไฟล์ |
-| **Delivery** | `GET` | `/media/{id}` | `expires`, `sig` *(เฉพาะ Private)* | ดึงไฟล์สื่อ (รองรับ alias `/image/{id}`) |
-| **Upload** | `POST` | `/media` | Raw Binary + `Content-Type` | อัปโหลดไฟล์ขนาดเล็ก (< 100 MB) |
-| **Upload** | `POST` | `/media/upload-ticket` | JSON `{ filename, contentType }`<br>Query: `visibility=public\|private` | ขอ Presigned URL สำหรับอัปโหลดไฟล์ใหญ่ (> 100 MB) |
+| **Delivery (Pull)** | `GET` | `/media/{id}` | `expires`, `sig` *(Private)*, `_repair=1` | ดึงไฟล์สื่อด้วย Unified ID (รองรับ alias `/image/{id}`, `/media/image/{id}`) |
+| **Delivery (Pull)** | `GET` | `/media` | `data=...` | ดึงไฟล์จาก Origin ผ่าน `data` parameter (รองรับ alias `/image`) |
+| **Upload (Push)** | `POST` | `/media` | Raw Binary + `Content-Type`<br>Query: `visibility=public\|private`, `data` | อัปโหลดไฟล์ขนาดเล็ก (< 100 MB) (รองรับ alias `/media/image`) |
+| **Upload (Push)** | `POST` | `/media/upload-ticket` | JSON `{ filename, contentType }`<br>Query: `visibility=public\|private` | ขอ Presigned URL สำหรับอัปโหลดไฟล์ใหญ่ (> 100 MB) |
 | **Management** | `DELETE` | `/media/{id}` | Query: `expires`, `sig` | ลบไฟล์ด้วยตัวเอง (Signed URL) |
+| **Management** | `DELETE` | `/media` | Query: `data=...` | ลบไฟล์ที่อ้างอิงด้วย `data` parameter |
+| **Admin** | `GET` | `/admin/catalog` | `limit`, `offset`, `app_source`, `visibility`, `status`, `sort` | ดูรายการไฟล์ทั้งหมดในระบบ (Catalog) |
+| **Admin** | `POST` | `/admin/sync-page` | - | ซิงค์ข้อมูล Catalog |
 
 [(top)](#how-to-use-cdn)
 
@@ -66,13 +71,18 @@
 
 *   ##### **Use Cases & Step-by-Step Flows**
 
-#### **Case 1: ดึงไฟล์ไปแสดงผล (Public Media)**
+#### **Case 1: ดึงไฟล์ไปแสดงผล (Public Media & Origin Pull)**
 เหมาะสำหรับรูปภาพหรือไฟล์ที่ต้องการนำไปฝังในเว็บ/แอป (`<img src="...">` หรือดาวน์โหลดโดยตรง)
-*   **Request:**
+*   **แบบใช้ Unified ID:**
     ```http
     GET https://domain.name/media/{id}
     ```
-    *(สามารถใช้ `/image/{id}` แทน `/media/{id}` ได้)*
+    *(รองรับ alias `/image/{id}` และ `/media/image/{id}` รวมถึง `?_repair=1` กรณีต้องการซ่อมแซมไฟล์ที่แคชมีปัญหา)*
+*   **แบบใช้ `data` parameter (Origin Pull):**
+    ```http
+    GET https://domain.name/media?data={encoded_data}
+    ```
+    *(รองรับ alias `/image?data=...`)*
 *   **Response:**
     *   `200 OK` พร้อมไฟล์เนื้อหาจริง และ Header `X-CDN-Cache`, `X-Image-Id`
 
