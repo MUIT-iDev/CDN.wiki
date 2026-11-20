@@ -15,7 +15,7 @@
 ---
 
 *   ##### **System Overview & Concept**
-    *   **Service Name:** Mahidol Media CDN (`cdn.mahidol.ac.th`)
+    *   **Service Name:** Mahidol Media CDN
     *   **Definition:** **Hybrid Edge Media CDN & Storage Gateway** *(Converged Delivery & Storage Network)*
     *   **Architecture:** Cloudflare Pages (`_worker.js`) + Cloudflare R2 (Edge Storage) + Cloudflare KV (Metadata & Fast Cache) + Analytics Engine
     *   **ID System:** Base62 (128-bit SHA-256 Hash), 22 characters, lifetime unique.
@@ -25,12 +25,18 @@
 ---
 
 *   ##### **Server REST Detail**
-    *   **Domain:** `cdn.mahidol.ac.th`
-    *   **Protocol:** `https`
-    *   **Port:** `443`
-    *   **Base URL:** `https://cdn.mahidol.ac.th`
-    *   **API Manual:** `https://cdn.mahidol.ac.th/manual`
-    *   **Swagger / Upload GUI:** `https://cdn.mahidol.ac.th/manual/upload`
+    *   Domain
+        *   {domain}
+    *   Protocol
+        *   https
+    *   Port
+        *   443
+    *   Exp.
+        *   `https://domain.name`
+    *   API Manual
+        *   `https://domain.name/manual`
+    *   Swagger / Upload GUI
+        *   `https://domain.name/manual/upload`
 
 [(top)](#how-to-use-cdn)
 
@@ -76,7 +82,7 @@
 
 ```javascript
 // Example: Request upload ticket and upload directly to R2
-const ticketRes = await fetch('https://cdn.mahidol.ac.th/media/upload-ticket?visibility=public', {
+const ticketRes = await fetch('https://domain.name/media/upload-ticket?visibility=public', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ filename: 'video.mp4', contentType: 'video/mp4' })
@@ -112,7 +118,7 @@ await fetch(uploadUrl, {
 ---
 
 *   ##### **Diagnostic Headers**
-    *   Every response from `cdn.mahidol.ac.th` includes unified diagnostic headers:
+    *   Every response includes unified diagnostic headers:
         *   `X-CDN-Cache`: Cache status (`HIT`, `MISS`, etc.)
         *   `X-Service-Version`: Current Worker version (e.g., `1.17.22`)
         *   `X-Image-Id`: Unified Base62 Media ID
