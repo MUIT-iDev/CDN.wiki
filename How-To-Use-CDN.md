@@ -7,7 +7,7 @@
     *   [Use Cases & Step-by-Step Flows](#use-cases--step-by-step-flows)
         *   [Case 1: ดึงไฟล์ไปแสดงผล (Public Media)](#case-1-ดึงไฟล์ไปแสดงผล-public-media)
         *   [Case 2: อัปโหลดไฟล์ขนาดเล็ก (< 100 MB)](#case-2-อัปโหลดไฟล์ขนาดเล็ก--100-mb)
-        *   [Case 3: อัปโหลดไฟล์ขนาดใหญ่ (> 100 MB – 5 TB)](#case-3-อัปโหลดไฟล์ขนาดใหญ่--100-mb--5-tb)
+        *   [Case 3: อัปโหลดไฟล์ขนาดใหญ่ (> 100 MB)](#case-3-อัปโหลดไฟล์ขนาดใหญ่--100-mb)
         *   [Case 4: อัปโหลดไฟล์แบบส่วนตัว (Private Mode) & Signed URL](#case-4-อัปโหลดไฟล์แบบส่วนตัว-private-mode--signed-url)
         *   [Case 5: ลบไฟล์ด้วยตัวเอง (Self-Service Deletion)](#case-5-ลบไฟล์ด้วยตัวเอง-self-service-deletion)
         *   [Case 6: ทดสอบใช้งานผ่านหน้าเว็บ (GUI)](#case-6-ทดสอบใช้งานผ่านหน้าเว็บ-gui)
@@ -21,7 +21,7 @@
 
     **คุณสามารถใช้ทำอะไรได้บ้าง?**
     1. **Serve & Cache (Pull):** เรียกดูไฟล์ผ่าน URL สั้นๆ ด้วย Unified ID (Base62 ความยาว 22 ตัวอักษร) ระบบจะดึงและแคชให้อัตโนมัติ
-    2. **Upload (Push):** อัปโหลดไฟล์ขึ้นระบบได้ทั้งไฟล์เล็ก (< 100 MB) และไฟล์ขนาดใหญ่มาก (สูงสุด 5 TB)
+    2. **Upload (Push):** อัปโหลดไฟล์ขึ้นระบบได้ทั้งไฟล์เล็ก (< 100 MB) และไฟล์ขนาดใหญ่ (> 100 MB)
     3. **Access Control:** กำหนดให้ไฟล์เป็น **Public** (ใครก็เปิดดูได้) หรือ **Private** (ต้องมี Signed URL ที่ไม่หมดอายุจึงจะเปิดดูได้)
     4. **Self-Service Delete:** เจ้าของไฟล์สามารถลบไฟล์ของตัวเองได้ตลอดเวลาโดยใช้ `accessKey` ที่ได้รับตอนอัปโหลด
 
@@ -57,7 +57,7 @@
 | **Docs & Info** | `GET` | `/manual/upload` | - | หน้าเว็บสำหรับทดลองอัปโหลดไฟล์ |
 | **Delivery** | `GET` | `/media/{id}` | `expires`, `sig` *(เฉพาะ Private)* | ดึงไฟล์สื่อ (รองรับ alias `/image/{id}`) |
 | **Upload** | `POST` | `/media` | Raw Binary + `Content-Type` | อัปโหลดไฟล์ขนาดเล็ก (< 100 MB) |
-| **Upload** | `POST` | `/media/upload-ticket` | JSON `{ filename, contentType }`<br>Query: `visibility=public\|private` | ขอ Presigned URL สำหรับอัปโหลดไฟล์ใหญ่ (> 100 MB – 5 TB) |
+| **Upload** | `POST` | `/media/upload-ticket` | JSON `{ filename, contentType }`<br>Query: `visibility=public\|private` | ขอ Presigned URL สำหรับอัปโหลดไฟล์ใหญ่ (> 100 MB) |
 | **Management** | `DELETE` | `/media/{id}` | Query: `expires`, `sig` | ลบไฟล์ด้วยตัวเอง (Signed URL) |
 
 [(top)](#how-to-use-cdn)
@@ -102,7 +102,7 @@
 
 ---
 
-#### **Case 3: อัปโหลดไฟล์ขนาดใหญ่ (> 100 MB – 5 TB)**
+#### **Case 3: อัปโหลดไฟล์ขนาดใหญ่ (> 100 MB)**
 หากไฟล์ใหญ่เกิน 100 MB **ห้าม** ส่งตรงมาที่ `POST /media` ให้ใช้วิธีขอตั๋วอัปโหลด (2 ขั้นตอน) แทน:
 
 1. **Step 1 — ขอ Upload Ticket:**
