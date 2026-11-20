@@ -17,7 +17,6 @@
 *   ##### **System Overview & Concept**
     *   **Service Name:** Mahidol Media CDN
     *   **Definition:** **Hybrid Edge Media CDN & Storage Gateway** *(Converged Delivery & Storage Network)*
-    *   **Architecture:** Cloudflare Pages (`_worker.js`) + Cloudflare R2 (Edge Storage) + Cloudflare KV (Metadata & Fast Cache) + Analytics Engine
     *   **ID System:** Base62 (128-bit SHA-256 Hash), 22 characters, lifetime unique.
 
 [(top)](#how-to-use-cdn)
@@ -53,7 +52,7 @@
 | **System / Docs** | `GET` | `/manual/upload` | Interactive Upload GUI |
 | **Pull / Delivery** | `GET` | `/media/{id}` | Retrieve media by Unified Base62 ID (alias: `/image/{id}`) |
 | **Push CDN** | `POST` | `/media` | Direct raw binary upload (< 100 MB) |
-| **Push CDN** | `POST` | `/media/upload-ticket` | Request Presigned URL for direct-to-R2 upload (> 100 MB to 5 TB) |
+| **Push CDN** | `POST` | `/media/upload-ticket` | Request Presigned URL for direct-to-storage upload (> 100 MB to 5 TB) |
 | **Management** | `DELETE` | `/media/{id}` | Self-service deletion using Signed URL (`?expires=...&sig=...`) |
 
 [(top)](#how-to-use-cdn)
@@ -62,9 +61,9 @@
 
 *   ##### **Pull CDN (Origin Pull)**
     *   When a client requests `GET /media/{id}` (or `/image/{id}`) and the asset is not yet cached at the Edge:
-        1. The Worker automatically pulls the asset from the internal Origin (Intra / Node-RED).
-        2. Stores it in **Cloudflare R2** and **KV** for subsequent edge-fast delivery.
-        3. Uses **Stale-While-Revalidate (SWR)** to refresh metadata/metrics in the background without blocking user requests.
+        1. The service automatically pulls the asset from the internal Origin.
+        2. Caches and stores it at the Edge for subsequent fast delivery.
+        3. Uses **Stale-While-Revalidate (SWR)** to refresh metadata in the background without blocking user requests.
 
 [(top)](#how-to-use-cdn)
 
@@ -73,15 +72,15 @@
 *   ##### **Push CDN (Direct Edge Upload)**
 
 #### **Small Files (< 100 MB): `POST /media`**
-*   Upload raw binary directly through the Cloudflare Worker.
+*   Upload raw binary directly to the endpoint.
 *   Returns the generated Base62 `id` and `accessKey` (for private/deletion operations).
 
 #### **Large Files (> 100 MB to 5 TB): `POST /media/upload-ticket`**
-*   Requests a **Presigned URL** to upload directly to Cloudflare R2, bypassing Worker memory limits.
+*   Requests a **Presigned URL** for direct-to-storage upload, bypassing gateway memory limits.
 *   Optional query parameter: `?visibility=public` (default) or `?visibility=private`.
 
 ```javascript
-// Example: Request upload ticket and upload directly to R2
+// Example: Request upload ticket and upload directly via Presigned URL
 const ticketRes = await fetch('https://domain.name/media/upload-ticket?visibility=public', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
@@ -120,7 +119,7 @@ await fetch(uploadUrl, {
 *   ##### **Diagnostic Headers**
     *   Every response includes unified diagnostic headers:
         *   `X-CDN-Cache`: Cache status (`HIT`, `MISS`, etc.)
-        *   `X-Service-Version`: Current Worker version (e.g., `1.17.22`)
+        *   `X-Service-Version`: Current service version (e.g., `1.17.22`)
         *   `X-Image-Id`: Unified Base62 Media ID
 
 [(top)](#how-to-use-cdn)
