@@ -14,6 +14,7 @@
         *   [Case 7: Admin Catalog & System Monitoring](#case-7-admin-catalog--system-monitoring)
         *   [Case 8: Interactive Web Testing (GUI)](#case-8-interactive-web-testing-gui)
     *   [Supported File Types (Upload Allowlist)](#supported-file-types-upload-allowlist)
+    *   [Integration Best Practices (Database & Backend Design)](#integration-best-practices-database--backend-design)
     *   [Diagnostic Headers](#diagnostic-headers)
     *   [Common Errors & Troubleshooting](#common-errors--troubleshooting)
 
@@ -214,6 +215,38 @@ For administrators to query and monitor all stored assets (`Authorization: <ADMI
     *   **Audio:** `audio/mpeg`, `audio/wav`, `audio/ogg`, `audio/mp4`, `audio/aac`
     *   **Documents & Text:** `application/pdf`, `text/plain`, `text/csv`, MS Word / Excel / PowerPoint (`.doc`, `.docx`, `.xls`, `.xlsx`, `.ppt`, `.pptx`)
     *   **Archives & Binary:** `application/zip`, `application/x-zip-compressed`, `application/x-rar-compressed`, `application/vnd.rar`, `application/x-7z-compressed`, `application/gzip`, `application/x-tar`, `application/octet-stream`
+
+[(top)](#how-to-use-cdn)
+
+---
+
+*   ##### **Integration Best Practices (Database & Backend Design)**
+    When building an application that integrates with Mahidol Media CDN (supporting both Public and Private files), **keep your frontend decoupled from CDN internals**:
+    *   Use your own internal `id` (GUID/UUID) across your frontend and business logic.
+    *   Store `cdnId` and `cdnKey` (`accessKey`) **strictly on your backend**—never expose `cdnKey` to the frontend.
+
+    **Recommended Database Table (`MediaAssets`):**
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `id` | `GUID / UUID` | Internal Primary Key used by your frontend and APIs |
+| `name` | `string` | Original filename (for display or download headers) |
+| `mimeType` | `string` | File MIME type (e.g., `image/png`, `application/pdf`) |
+| `sizeByte` | `bigint (int64)` | File size in bytes *(use 64-bit integer to support files > 2 GB)* |
+| `isPublic` | `boolean` | Visibility flag (`true` = Public, `false` = Private) |
+| `cdnId` | `string` | Short ID returned by the CDN |
+| `cdnKey` | `string` | `accessKey` returned by the CDN *(store securely on backend only)* |
+| `ownerId` | `GUID / string` | User/owner ID for authorization checks before signing or deleting |
+| `status` | `string / enum` | `pending` \| `active` \| `deleted` *(essential for 2-step large uploads)* |
+| `createdAt` | `datetime` | Upload timestamp |
+| `deletedAt` | `datetime?` | Soft-delete timestamp (nullable) |
+
+    **Recommended Backend Flow:**
+    1. **Upload:** Frontend uploads to your backend (or requests a ticket via your backend). Backend saves the record with `cdnId` and `cdnKey` (if using `/media/upload-ticket`, save as `pending` first, then update to `active` after the `PUT` completes) and returns only your internal `id` to the frontend.
+    2. **View / Download:** Frontend requests `GET /api/files/{id}` on your backend. Your backend checks `ownerId` / permissions, then:
+       - If `isPublic === true`: returns/redirects to `https://domain.name/media/{cdnId}`.
+       - If `isPublic === false`: generates a short-lived HMAC-SHA256 Signed URL using `cdnKey` and returns/redirects to it.
+    3. **Delete:** Frontend calls `DELETE /api/files/{id}` on your backend. Backend verifies permissions, computes the `DELETE` signature using `cdnKey`, calls `DELETE https://domain.name/media/{cdnId}?sig=...`, and marks `status = deleted`.
 
 [(top)](#how-to-use-cdn)
 
